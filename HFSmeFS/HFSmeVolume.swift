@@ -83,15 +83,15 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     var requestedMountOptions: FSVolume.MountOptions { .readOnly }
 
     func mount(options: FSTaskOptions) async throws {}
-    func unmount() async {}
-    func synchronize(flags: FSSyncFlags) async throws {}
-    func reclaimItem(_ item: FSItem) async throws {}
+    func unmount() async { log.info("TRACE unmount") }
+    func synchronize(flags: FSSyncFlags) async throws { log.info("TRACE sync") }
+    func reclaimItem(_ item: FSItem) async throws { log.info("TRACE reclaim \((item as? HFSItem)?.entry.id ?? 0)") }
 
     func activate(options: FSTaskOptions) async throws -> FSItem {
         do { return HFSItem(try hfs.rootDirectory()) } catch { throw posix(error) }
     }
 
-    func deactivate(options: FSDeactivateOptions = []) async throws {}
+    func deactivate(options: FSDeactivateOptions = []) async throws { log.info("TRACE deactivate") }
 
     // MARK: Lookup and attributes
 
@@ -197,6 +197,8 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
 
     func xattr(named name: FSFileName, of item: FSItem) async throws -> Data {
         let e = try self.item(item)
+        log.info("TRACE getxattr start \(e.id) \(name.string ?? "", privacy: .public)")
+        defer { log.info("TRACE getxattr end \(e.id)") }
         guard let n = name.string, xattrNames(e).contains(n) else { throw fs_errorForPOSIXError(ENOATTR) }
         let icon = icons.icns(for: e)
         if n == Self.finderInfoName {
