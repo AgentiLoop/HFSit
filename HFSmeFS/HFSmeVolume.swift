@@ -178,10 +178,12 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
 
     // MARK: Extended attributes (Finder info and resource fork)
 
+    /// Classic icons are served as an icns custom icon, since modern Finder can't read ICN#/icl8 or the Desktop DB.
     private func xattrNames(_ e: CatalogEntry) -> [String] {
+        let icon = icons.icns(for: e) != nil
         var names: [String] = []
-        if e.finderInfo.contains(where: { $0 != 0 }) { names.append(Self.finderInfoName) }
-        if !e.isDirectory && e.resourceFork.logicalSize > 0 { names.append(Self.resourceForkName) }
+        if icon || e.finderInfo.contains(where: { $0 != 0 }) { names.append(Self.finderInfoName) }
+        if !e.isDirectory && (icon || e.resourceFork.logicalSize > 0) { names.append(Self.resourceForkName) }
         return names
     }
 
@@ -196,12 +198,21 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     func xattr(named name: FSFileName, of item: FSItem) async throws -> Data {
         let e = try self.item(item)
         guard let n = name.string, xattrNames(e).contains(n) else { throw fs_errorForPOSIXError(ENOATTR) }
+        let icon = icons.icns(for: e)
         if n == Self.finderInfoName {
             var info = e.finderInfo
             for i in 10 ..< 16 { info[i] = 0 } // icon position and window, only meaningful on the original volume
+            if icon != nil { info[8] |= 0x04 } // kHasCustomIcon
             return Data(info)
         }
-        do { return try hfs.resourceFork(of: e).readAll() } catch { throw posix(error) }
+        do {
+            guard let icon else { return try hfs.resourceFork(of: e).readAll() }
+            let key = NSNumber(value: e.id)
+            if let cached = forksWithIcons.object(forKey: key) { return cached as Data }
+            let fork = try icons.resourceFork(of: e, adding: icon)
+            forksWithIcons.setObject(fork as NSData, forKey: key, cost: fork.count)
+            return fork
+        } catch { throw posix(error) }
     }
 
     // MARK: Writes (read-only volume)
