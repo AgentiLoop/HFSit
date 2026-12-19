@@ -6,6 +6,7 @@ usage: hfsme info    <image|/dev/rdiskN>
        hfsme ls      <image> [path] [-R]
        hfsme cat     <image> <path> [--rsrc]
        hfsme extract <image> <path> <destination>
+       hfsme icon    <image> <path> <output.icns>
 
 Paths use "/" between folders; a "/" inside an HFS name is written ":".
 extract copies folders recursively and keeps resource forks and Finder info.
@@ -117,6 +118,12 @@ do {
         let vol = try open(image)
         let e = try vol.entry(path: rest[0])
         try extract(vol, e, to: URL(fileURLWithPath: rest[1]))
+    case "icon":
+        guard rest.count == 2 else { fail(usage) }
+        let vol = try open(image)
+        let e = try vol.entry(path: rest[0])
+        guard let icns = IconSynthesizer(volume: vol).icns(for: e) else { fail("\(rest[0]): no classic icon") }
+        try icns.write(to: URL(fileURLWithPath: rest[1]))
     default:
         fail(usage)
     }

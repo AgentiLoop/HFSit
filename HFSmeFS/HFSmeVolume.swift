@@ -14,9 +14,13 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     static let resourceForkName = "com.apple.ResourceFork"
 
     let hfs: HFSVolume
+    let icons: IconSynthesizer
+    private let forksWithIcons = NSCache<NSNumber, NSData>()
 
     init(_ hfs: HFSVolume) {
         self.hfs = hfs
+        icons = IconSynthesizer(volume: hfs)
+        forksWithIcons.totalCostLimit = 32 * 1024 * 1024
         super.init(volumeID: FSVolume.Identifier(uuid: hfs.stableUUID), volumeName: FSFileName(string: hfs.name))
     }
 

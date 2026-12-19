@@ -385,6 +385,14 @@ public final class HFSVolume: @unchecked Sendable {
         return fileLocations?[id]
     }
 
+    /// Calls `body` with every file on the volume, in catalog order.
+    public func forEachFile(_ body: (CatalogEntry) throws -> Void) throws {
+        try catalog.forEachRecord(from: catalog.firstLeaf) { r in
+            if r.u8(6) > 0, let e = entry(from: r), !e.isDirectory { try body(e) }
+            return true
+        }
+    }
+
     public func rootDirectory() throws -> CatalogEntry { try entry(id: HFSVolume.rootID) }
 
     /// Resolves a POSIX-style path ("/", "/System Folder/Finder").
