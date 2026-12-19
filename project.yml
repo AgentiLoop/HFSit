@@ -1,0 +1,46 @@
+name: HFSme
+options:
+  bundleIdPrefix: ai.agentiloop
+  deploymentTarget:
+    macOS: "15.4"
+  createIntermediateGroups: true
+packages:
+  HFSme:
+    path: .
+settings:
+  base:
+    DEVELOPMENT_TEAM: 469UCUB275
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  HFSme:
+    type: application
+    platform: macOS
+    sources: [HFSmeApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSme
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        ENABLE_APP_SANDBOX: YES
+    dependencies:
+      - target: HFSmeFS
+        embed: true
+        codeSign: true
+  HFSmeFS:
+    type: extensionkit-extension
+    platform: macOS
+    sources: [HFSmeFS]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSme.FS
+        INFOPLIST_FILE: HFSmeFS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HFSmeFS/HFSmeFS.entitlements
+        ENABLE_APP_SANDBOX: YES
+    dependencies:
+      - package: HFSme
+        product: HFSCore
+      - sdk: FSKit.framework
