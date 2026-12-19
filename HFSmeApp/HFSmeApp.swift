@@ -1,4 +1,5 @@
 import AppKit
+import DiskArbitration
 import SwiftUI
 
 /// Menu bar app: lists mounted HFS volumes, ejects them, and points to where the file system extension is turned on.
@@ -62,15 +63,52 @@ final class MountedVolumes: ObservableObject {
         .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
+    /// Unmounts every volume on the disc or image, then ejects it, like Finder's eject button.
     func eject(_ url: URL) {
-        do {
-            try NSWorkspace.shared.unmountAndEjectDevice(at: url)
-        } catch {
+        guard let session = DASessionCreate(kCFAllocatorDefault),
+              let disk = DADiskCreateFromVolumePath(kCFAllocatorDefault, session, url as CFURL),
+              let whole = DADiskCopyWholeDisk(disk) else {
+            Self.report("“\(url.lastPathComponent)” couldn’t be ejected.", "The disk is no longer available.")
+            return
+        }
+        DASessionSetDispatchQueue(session, .main)
+        let job = Unmanaged.passRetained(EjectJob(name: url.lastPathComponent, session: session)).toOpaque()
+        DADiskUnmount(whole, DADiskUnmountOptions(kDADiskUnmountOptionWhole), { disk, dissenter, ctx in
+            if let dissenter {
+                let job = Unmanaged<EjectJob>.fromOpaque(ctx!).takeRetainedValue()
+                MountedVolumes.report("“\(job.name)” couldn’t be ejected.", MountedVolumes.text(dissenter))
+                return
+            }
+            DADiskEject(disk, DADiskEjectOptions(kDADiskEjectOptionDefault), { _, dissenter, ctx in
+                let job = Unmanaged<EjectJob>.fromOpaque(ctx!).takeRetainedValue()
+                // Disk images can't be ejected once unmounted; that's fine.
+                if let dissenter, DADissenterGetStatus(dissenter) != kDAReturnUnsupported {
+                    MountedVolumes.report("“\(job.name)” was unmounted but couldn’t be ejected.", MountedVolumes.text(dissenter))
+                }
+            }, ctx)
+        }, job)
+    }
+
+    nonisolated static func text(_ dissenter: DADissenter) -> String {
+        if let s = DADissenterGetStatusString(dissenter) as String? { return s }
+        let status = DADissenterGetStatus(dissenter)
+        return status == kDAReturnBusy ? "A file on it is in use." : "Error \(String(format: "0x%08X", status))."
+    }
+
+    nonisolated static func report(_ message: String, _ info: String) {
+        MainActor.assumeIsolated {
             NSApp.activate()
-            let alert = NSAlert(error: error)
-            alert.messageText = "“\(url.lastPathComponent)” couldn’t be ejected."
+            let alert = NSAlert()
+            alert.messageText = message
+            alert.informativeText = info
             alert.runModal()
         }
-        refresh()
     }
+}
+
+/// Keeps the Disk Arbitration session alive until the eject finishes.
+final class EjectJob {
+    let name: String
+    let session: DASession
+    init(name: String, session: DASession) { self.name = name; self.session = session }
 }
