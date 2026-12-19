@@ -33,6 +33,10 @@ swift run hfsit ls disk.img
 scripts/release.sh         # Developer ID signed, notarized zip in .build/release
 ```
 
+## Format notes
+
+[docs/FORMAT.md](docs/FORMAT.md) lists the structures HFSCore reads, the Apple source for each (Inside Macintosh, TN1150), and whether each has been tested, is spec-only, or still needs checking against real discs.
+
 ## License
 
 MIT
