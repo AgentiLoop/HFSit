@@ -2,11 +2,11 @@ import Foundation
 import HFSCore
 
 let usage = """
-usage: hfsme info    <image|/dev/rdiskN>
-       hfsme ls      <image> [path] [-R]
-       hfsme cat     <image> <path> [--rsrc]
-       hfsme extract <image> <path> <destination>
-       hfsme icon    <image> <path> <output.icns>
+usage: hfsit info    <image|/dev/rdiskN>
+       hfsit ls      <image> [path] [-R]
+       hfsit cat     <image> <path> [--rsrc]
+       hfsit extract <image> <path> <destination>
+       hfsit icon    <image> <path> <output.icns>
 
 Paths use "/" between folders; a "/" inside an HFS name is written ":".
 extract copies folders recursively and keeps resource forks and Finder info.
@@ -128,5 +128,5 @@ do {
         fail(usage)
     }
 } catch {
-    fail("hfsme: \(error)")
+    fail("hfsit: \(error)")
 }

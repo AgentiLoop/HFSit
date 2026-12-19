@@ -3,7 +3,7 @@ import FSKit
 import HFSCore
 import os
 
-let log = Logger(subsystem: "ai.agentiloop.HFSme.FS", category: "fs")
+let log = Logger(subsystem: "ai.agentiloop.HFSit.FS", category: "fs")
 
 /// Reads sectors through FSKit's block device resource (CD-ROM drives, attached disk images).
 final class BlockResourceReader: SectorReader, @unchecked Sendable {
@@ -28,7 +28,7 @@ final class BlockResourceReader: SectorReader, @unchecked Sendable {
     }
 }
 
-final class HFSmeFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, FSManageableResourceMaintenanceOperations {
+final class HFSitFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, FSManageableResourceMaintenanceOperations {
 
     private func open(_ resource: FSResource) throws -> (BlockDevice, VolumeLocation) {
         let dev: BlockDevice
@@ -66,7 +66,7 @@ final class HFSmeFileSystem: FSUnaryFileSystem, FSUnaryFileSystemOperations, FSM
             let vol = try HFSVolume(device: dev, location: loc)
             log.info("load: \(loc.description, privacy: .public) \"\(vol.name, privacy: .public)\"")
             containerStatus = .ready
-            return HFSmeVolume(vol)
+            return HFSitVolume(vol)
         } catch {
             log.error("load failed: \(String(describing: error), privacy: .public)")
             throw error

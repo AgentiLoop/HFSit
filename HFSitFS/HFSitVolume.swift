@@ -9,7 +9,7 @@ final class HFSItem: FSItem {
 }
 
 /// Read-only FSKit volume over an HFS Standard volume.
-final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperations, FSVolume.XattrOperations {
+final class HFSitVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperations, FSVolume.XattrOperations {
     static let finderInfoName = "com.apple.FinderInfo"
     static let resourceForkName = "com.apple.ResourceFork"
 
@@ -62,7 +62,7 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     }
 
     var volumeStatistics: FSStatFSResult {
-        let s = FSStatFSResult(fileSystemTypeName: "hfsme")
+        let s = FSStatFSResult(fileSystemTypeName: "hfsit")
         let bs = Int(hfs.mdb.allocationBlockSize)
         s.blockSize = bs
         s.ioSize = 64 * 1024

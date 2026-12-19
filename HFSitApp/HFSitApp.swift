@@ -38,7 +38,7 @@ struct HFSitApp: App {
 @MainActor
 final class MountedVolumes: ObservableObject {
     /// The extension's file system type name, as shown by `mount`.
-    static let fsType = "hfsme"
+    static let fsType = "hfsit"
 
     @Published private(set) var urls: [URL] = []
 

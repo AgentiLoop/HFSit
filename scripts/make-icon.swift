@@ -1,8 +1,8 @@
-// Draws the HFSit app icon and menu bar icon into HFSmeApp/Assets.xcassets.
+// Draws the HFSit app icon and menu bar icon into HFSitApp/Assets.xcassets.
 // Run from the repo root: swift scripts/make-icon.swift
 import AppKit
 
-let assets = URL(fileURLWithPath: "HFSmeApp/Assets.xcassets")
+let assets = URL(fileURLWithPath: "HFSitApp/Assets.xcassets")
 
 func color(_ hex: UInt32) -> NSColor {
     NSColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)

@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "HFSme",
+    name: "HFSit",
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "HFSCore", targets: ["HFSCore"]),
-        .executable(name: "hfsme", targets: ["hfsme"]),
+        .executable(name: "hfsit", targets: ["hfsit"]),
     ],
     targets: [
         .target(name: "HFSCore"),
-        .executableTarget(name: "hfsme", dependencies: ["HFSCore"]),
+        .executableTarget(name: "hfsit", dependencies: ["HFSCore"]),
         .testTarget(name: "HFSCoreTests", dependencies: ["HFSCore"], resources: [.copy("Fixtures")]),
     ]
 )

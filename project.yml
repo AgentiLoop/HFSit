@@ -1,11 +1,11 @@
-name: HFSme
+name: HFSit
 options:
   bundleIdPrefix: ai.agentiloop
   deploymentTarget:
     macOS: "15.4"
   createIntermediateGroups: true
 packages:
-  HFSme:
+  HFSit:
     path: .
 settings:
   base:
@@ -16,13 +16,13 @@ settings:
     SWIFT_VERSION: "6.0"
     ENABLE_HARDENED_RUNTIME: YES
 targets:
-  HFSme:
+  HFSit:
     type: application
     platform: macOS
-    sources: [HFSmeApp]
+    sources: [HFSitApp]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSme
+        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSit
         PRODUCT_NAME: HFSit
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
@@ -30,20 +30,20 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_APP_SANDBOX: YES
     dependencies:
-      - target: HFSmeFS
+      - target: HFSitFS
         embed: true
         codeSign: true
-  HFSmeFS:
+  HFSitFS:
     type: extensionkit-extension
     platform: macOS
-    sources: [HFSmeFS]
+    sources: [HFSitFS]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSme.FS
-        INFOPLIST_FILE: HFSmeFS/Info.plist
-        CODE_SIGN_ENTITLEMENTS: HFSmeFS/HFSmeFS.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: ai.agentiloop.HFSit.FS
+        INFOPLIST_FILE: HFSitFS/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HFSitFS/HFSitFS.entitlements
         ENABLE_APP_SANDBOX: YES
     dependencies:
-      - package: HFSme
+      - package: HFSit
         product: HFSCore
       - sdk: FSKit.framework
