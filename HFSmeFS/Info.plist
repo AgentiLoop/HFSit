@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>HFS Standard (HFSme)</string>
+	<string>HFSit</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -80,7 +80,7 @@
 				<key>FSfileObjectsAreCaseSensitive</key>
 				<false/>
 				<key>FSName</key>
-				<string>Mac OS Standard (HFSme)</string>
+				<string>Mac OS Standard (HFSit)</string>
 			</dict>
 		</dict>
 		<key>FSRequiresSecurityScopedPathURLResources</key>

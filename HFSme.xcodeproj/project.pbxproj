@@ -12,6 +12,7 @@
 		5DD4D668E4F5083AB3CF4065 /* HFSmeExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FE8224D027491DF3B370B79 /* HFSmeExtension.swift */; };
 		8C945A5A80DC748A1D6D9006 /* HFSmeFileSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5DBD2C9BCC0B7C93791098E /* HFSmeFileSystem.swift */; };
 		A853042785B7A52A5BE339FD /* HFSmeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EC36A0C7C4DF72C6520B13 /* HFSmeApp.swift */; };
+		C7E4BB80A842C83A88AD4DC1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86EF93C2C261417715982897 /* Assets.xcassets */; };
 		D1FDC3B4295C72497A8B1A6A /* HFSCore in Frameworks */ = {isa = PBXBuildFile; productRef = 516AFE8009A4CF47DA67153F /* HFSCore */; };
 		F4C685BAF2C5D17D61955A84 /* HFSmeVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB45C68548E2F854EC88B4CB /* HFSmeVolume.swift */; };
 /* End PBXBuildFile section */
@@ -45,6 +46,7 @@
 		06F200F8DD0E86013D8A6940 /* HFSmeFS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = HFSmeFS.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FE8224D027491DF3B370B79 /* HFSmeExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFSmeExtension.swift; sourceTree = "<group>"; };
 		2265EF96857C40D17000C955 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		86EF93C2C261417715982897 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		94EC36A0C7C4DF72C6520B13 /* HFSmeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFSmeApp.swift; sourceTree = "<group>"; };
 		A00C2F834891896A9D3891D9 /* HFSme.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HFSme.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5DBD2C9BCC0B7C93791098E /* HFSmeFileSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HFSmeFileSystem.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 		B4EDFADCD598D9CDDCDEE838 /* HFSmeApp */ = {
 			isa = PBXGroup;
 			children = (
+				86EF93C2C261417715982897 /* Assets.xcassets */,
 				94EC36A0C7C4DF72C6520B13 /* HFSmeApp.swift */,
 			);
 			path = HFSmeApp;
@@ -130,6 +133,7 @@
 			buildConfigurationList = 9887042A0EFB72999F4468A1 /* Build configuration list for PBXNativeTarget "HFSme" */;
 			buildPhases = (
 				987FE83B91028715F5C755CF /* Sources */,
+				BA9D76B146BC2E76A0E5C54D /* Resources */,
 				4345BCD4FD03CB431A2A4584 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
@@ -205,6 +209,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		BA9D76B146BC2E76A0E5C54D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7E4BB80A842C83A88AD4DC1 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		027C0AD8E975624B3F3FFA3A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -243,11 +258,13 @@
 				ENABLE_APP_SANDBOX = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ai.agentiloop.HFSme;
+				PRODUCT_NAME = HFSit;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -353,11 +370,13 @@
 				ENABLE_APP_SANDBOX = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ai.agentiloop.HFSme;
+				PRODUCT_NAME = HFSit;
 				SDKROOT = macosx;
 			};
 			name = Debug;
