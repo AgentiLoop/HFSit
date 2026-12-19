@@ -83,15 +83,15 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     var requestedMountOptions: FSVolume.MountOptions { .readOnly }
 
     func mount(options: FSTaskOptions) async throws {}
-    func unmount() async { log.info("TRACE unmount") }
-    func synchronize(flags: FSSyncFlags) async throws { log.info("TRACE sync") }
-    func reclaimItem(_ item: FSItem) async throws { log.info("TRACE reclaim \((item as? HFSItem)?.entry.id ?? 0)") }
+    func unmount() async { trace("unmount") }
+    func synchronize(flags: FSSyncFlags) async throws { trace("sync") }
+    func reclaimItem(_ item: FSItem) async throws { trace("reclaim \((item as? HFSItem)?.entry.id ?? 0)") }
 
     func activate(options: FSTaskOptions) async throws -> FSItem {
         do { return HFSItem(try hfs.rootDirectory()) } catch { throw posix(error) }
     }
 
-    func deactivate(options: FSDeactivateOptions = []) async throws { log.info("TRACE deactivate") }
+    func deactivate(options: FSDeactivateOptions = []) async throws { trace("deactivate") }
 
     // MARK: Lookup and attributes
 
@@ -197,8 +197,8 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
 
     func xattr(named name: FSFileName, of item: FSItem) async throws -> Data {
         let e = try self.item(item)
-        log.info("TRACE getxattr start \(e.id) \(name.string ?? "", privacy: .public)")
-        defer { log.info("TRACE getxattr end \(e.id)") }
+        trace("getxattr start \(e.id) \(name.string ?? "")")
+        defer { trace("getxattr end \(e.id)") }
         guard let n = name.string, xattrNames(e).contains(n) else { throw fs_errorForPOSIXError(ENOATTR) }
         let icon = icons.icns(for: e)
         if n == Self.finderInfoName {
@@ -228,4 +228,11 @@ final class HFSmeVolume: FSVolume, FSVolume.Operations, FSVolume.ReadWriteOperat
     func removeItem(_ item: FSItem, named name: FSFileName, fromDirectory directory: FSItem) async throws { throw Self.readOnly }
     func readSymbolicLink(_ item: FSItem) async throws -> FSFileName { throw fs_errorForPOSIXError(EINVAL) }
     func write(contents: Data, to item: FSItem, at offset: off_t) async throws -> Int { throw Self.readOnly }
+}
+
+func trace(_ s: String) {
+    let line = "\(String(format: "%.3f", Date().timeIntervalSince1970)) \(Thread.current.description.prefix(40)) \(s)\n"
+    let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("trace.log")
+    if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close() }
+    else { try? line.write(to: url, atomically: false, encoding: .utf8) }
 }
