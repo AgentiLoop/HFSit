@@ -122,7 +122,7 @@ do {
         guard rest.count == 2 else { fail(usage) }
         let vol = try open(image)
         let e = try vol.entry(path: rest[0])
-        guard let icns = IconSynthesizer(volume: vol).icns(for: e) else { fail("\(rest[0]): no classic icon") }
+        guard let icns = IconSynthesizer(volume: vol).icns(for: e) else { fail("\(rest[0]): no classic icon, or its resource fork is too large for Finder to read one") }
         try icns.write(to: URL(fileURLWithPath: rest[1]))
     default:
         fail(usage)

@@ -8,8 +8,9 @@ public enum ClassicIcon {
     /// The resource ID of a file's custom icon family, and of the icns that macOS reads for a custom icon.
     public static let customIconID: Int16 = -16455
 
-    /// An icns built from the family with resource ID `id`, or nil when the family has no icon.
-    public static func icns(from rf: ResourceFile, id: Int16) throws -> Data? {
+    /// icns files built from the family with resource ID `id`, or nil when the family has no icon: every size up to
+    /// 512 px, and a compact one up to 128 px for forks near the size macOS can read (see `namedForkLimit`).
+    public static func icns(from rf: ResourceFile, id: Int16) throws -> (full: Data, compact: Data)? {
         let large = try pixels(rf, id, size: 32, mono: "ICN#", c8: "icl8", c4: "icl4")
         let small = try pixels(rf, id, size: 16, mono: "ics#", c8: "ics8", c4: "ics4")
         guard let l = large ?? small, let s = small ?? large else { return nil }
@@ -19,12 +20,15 @@ public enum ClassicIcon {
             ("icp5", l.rgba, l.size, 32), ("ic12", l.rgba, l.size, 64), ("ic07", l.rgba, l.size, 128),
             ("ic08", l.rgba, l.size, 256), ("ic09", l.rgba, l.size, 512),
         ]
-        var body = Data()
+        var full = Data(), compact = Data()
         for (type, rgba, size, out) in elements {
             guard let png = png(rgba, size: size, scaledTo: out) else { return nil }
-            body += ResourceFile.be32(ResourceFile.code(type)) + ResourceFile.be32(UInt32(8 + png.count)) + png
+            let element = ResourceFile.be32(ResourceFile.code(type)) + ResourceFile.be32(UInt32(8 + png.count)) + png
+            full += element
+            if out <= 128 { compact += element }
         }
-        return ResourceFile.be32(ResourceFile.code("icns")) + ResourceFile.be32(UInt32(8 + body.count)) + body
+        let container = { (body: Data) in ResourceFile.be32(ResourceFile.code("icns")) + ResourceFile.be32(UInt32(8 + body.count)) + body }
+        return (container(full), container(compact))
     }
 
     /// RGBA pixels from the best color depth present, masked by the 1-bit icon's mask.
@@ -90,13 +94,19 @@ public enum ClassicIcon {
 public final class IconSynthesizer: @unchecked Sendable {
     struct IconRef: Hashable { let file: UInt32; let icon: Int16 }
 
+    typealias Icons = (full: Data, compact: Data)
+
     static let hasCustomIcon: UInt16 = 0x0400
     static let hasBundle: UInt16 = 0x2000
+    /// The largest resource fork macOS can read through `..namedfork/rsrc`, which is how Finder loads custom icons:
+    /// the kernel copies the com.apple.ResourceFork xattr in 128 KiB pieces, and FSKit's getxattr has no offset to
+    /// serve a piece with, so larger values fail with ERANGE. (getxattr of the whole value works at any size.)
+    public static let namedForkLimit = 128 * 1024
 
     let volume: HFSVolume
     private let lock = NSLock()
     private var byItem: [UInt32: Data?] = [:]
-    private var converted: [IconRef: Data?] = [:]
+    private var converted: [IconRef: Icons?] = [:]
     /// creator → files with a bundle whose BNDL hasn't been read yet.
     private var unread: [UInt32: ArraySlice<CatalogEntry>]?
     /// creator → file type → application and icon family, from the BNDLs read so far.
@@ -106,12 +116,17 @@ public final class IconSynthesizer: @unchecked Sendable {
 
     static func finderFlags(_ e: CatalogEntry) -> UInt16 { UInt16(e.finderInfo[8]) << 8 | UInt16(e.finderInfo[9]) }
 
-    /// The icns to show for `e`, or nil when classic Finder would show a generic icon or the file already has one.
+    /// The icns to show for `e`, or nil when classic Finder would show a generic icon, the file already has one,
+    /// or its resource fork with the icon added would be too large for Finder to read.
     public func icns(for e: CatalogEntry) -> Data? {
         guard !e.isDirectory else { return nil } // folder custom icons live in their "Icon\r" file
+        // Room left for the icns, its length word and its new map entries (or a whole new fork).
+        let room = Self.namedForkLimit - Int(e.resourceFork.logicalSize) - (e.resourceFork.logicalSize > 0 ? 64 : ResourceFile.empty.count + 64)
+        guard room > 0 else { return nil }
         lock.lock(); defer { lock.unlock() }
         if let cached = byItem[e.id] { return cached }
-        let icon = (try? resolve(e)) ?? nil
+        let icons = (try? resolve(e)) ?? nil
+        let icon = icons.flatMap { $0.full.count <= room ? $0.full : $0.compact.count <= room ? $0.compact : nil }
         byItem[e.id] = icon
         return icon
     }
@@ -122,14 +137,14 @@ public final class IconSynthesizer: @unchecked Sendable {
         return try rf.adding("icns", id: ClassicIcon.customIconID, data: icon)
     }
 
-    private func resolve(_ e: CatalogEntry) throws -> Data? {
+    private func resolve(_ e: CatalogEntry) throws -> Icons? {
         let flags = Self.finderFlags(e)
         let creator = ResourceFile.code(e.creator), type = ResourceFile.code(e.fileType)
         if e.resourceFork.logicalSize > 0, flags & (Self.hasCustomIcon | Self.hasBundle) != 0 {
             let rf = try ResourceFile(fork: volume.resourceFork(of: e))
             if flags & Self.hasCustomIcon != 0 {
                 if rf.contains("icns", ClassicIcon.customIconID) { return nil }
-                if let icon = try ClassicIcon.icns(from: rf, id: ClassicIcon.customIconID) { return icon }
+                if let icons = try ClassicIcon.icns(from: rf, id: ClassicIcon.customIconID) { return icons }
             }
             if flags & Self.hasBundle != 0, let b = try Self.bundle(rf), b.owner == creator, let id = b.icons[type] {
                 return try converted(IconRef(file: e.id, icon: id)) { rf }
@@ -139,11 +154,11 @@ public final class IconSynthesizer: @unchecked Sendable {
         return try converted(ref) { try ResourceFile(fork: volume.resourceFork(of: app)) }
     }
 
-    private func converted(_ ref: IconRef, _ file: () throws -> ResourceFile) throws -> Data? {
+    private func converted(_ ref: IconRef, _ file: () throws -> ResourceFile) throws -> Icons? {
         if let cached = converted[ref] { return cached }
-        let icon = try ClassicIcon.icns(from: file(), id: ref.icon)
-        converted[ref] = icon
-        return icon
+        let icons = try ClassicIcon.icns(from: file(), id: ref.icon)
+        converted[ref] = icons
+        return icons
     }
 
     /// The application whose BNDL gives `type` an icon. Candidates come from the catalog alone (files with a bundle
